@@ -21,11 +21,16 @@ def main(fsmeft_train, fpowheg_train, fsmeft_val, fpowheg_val, outdir, title):
     inputs_powheg_val = pickle.load(gzip.open(fpowheg_val)).get().query('weights>0') # only use non negative powheg events (~0.4% events are negative)
 
     # get the number of events in each smeft dataset 
+    
     num_smeft_train = inputs_smeft_train.shape[0]
-    num_smeft_val = inputs_smeft_val.shape[0] 
+    num_powheg_train = inputs_powheg_train.shape[0]
+    ntrain = min(num_smeft_train, num_powheg_train)
 
-    powheg_training, temp = train_test_split(inputs_powheg_train, train_size=num_smeft_train, random_state = rando)
-    powheg_validation, temp = train_test_split(inputs_powheg_val, train_size=num_smeft_val, random_state=rando)
+    num_smeft_val = inputs_smeft_val.shape[0]
+    num_powheg_val = inputs_powheg_val.shape[0]
+    nval = min(num_smeft_val, num_powheg_val)
+    powheg_training = inputs_powheg_train.sample(n=ntrain, random_state=rando)
+    powheg_validation = inputs_powheg_val.sample(n=nval, random_state=rando)
 
     ### Make standardization dataframe and save as a yaml
     total_df_standardizing = pd.concat([inputs_smeft_train, inputs_smeft_val, powheg_training, powheg_validation])

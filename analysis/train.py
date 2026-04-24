@@ -80,7 +80,7 @@ def get_predictions(model, data_input):
 
     # 5. Disable gradient calculation during inference
     with torch.no_grad():
-        inputs = data_input
+        inputs = data_input.float()
         outputs = model(inputs)
 
         # For binary classification, outputs are probabilities (single value per sample)
@@ -213,8 +213,8 @@ def main(outdir, config, cores=1):
     inputs = config['inputs']
 
     # create training datasets
-    train_smeft = pickle.load(gzip.open(inputs['train_smeft'])).drop(['weights'], axis=1)
-    train_powheg = pickle.load(gzip.open(inputs['train_powheg'])).drop(['weights'], axis=1)
+    train_smeft = pickle.load(gzip.open(inputs['train_smeft'])).get().drop(['weights'], axis=1)
+    train_powheg = pickle.load(gzip.open(inputs['train_powheg'])).get().drop(['weights'], axis=1)
 
     weights_train_smeft = np.ones_like(train_smeft['mtt'])
     weights_train_powheg = np.ones_like(train_powheg['mtt'])
@@ -223,8 +223,8 @@ def main(outdir, config, cores=1):
     truth_train_powheg = np.ones_like(train_powheg['mtt'])
 
     # create validation datasets
-    validation_smeft = pickle.load(gzip.open(inputs['validation_smeft'])).drop(['weights'], axis=1)
-    validation_powheg = pickle.load(gzip.open(inputs['validation_powheg'])).drop(['weights'], axis=1)
+    validation_smeft = pickle.load(gzip.open(inputs['validation_smeft'])).get().drop(['weights'], axis=1)
+    validation_powheg = pickle.load(gzip.open(inputs['validation_powheg'])).get().drop(['weights'], axis=1)
     weights_validation_smeft = np.ones_like(validation_smeft['mtt'])
     weights_validation_powheg = np.ones_like(validation_powheg['mtt'])
     truth_validation_smeft = np.zeros_like(validation_smeft['mtt'])

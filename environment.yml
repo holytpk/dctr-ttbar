@@ -14,3 +14,4 @@ dependencies:
   - xrootd
   - git
   - pyyaml
+  - scikit-learn
